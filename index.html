@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>نموذج تسجيل الأشغال</title>
+  <style>
+    body {
+      font-family: "Cairo", sans-serif;
+      background-color: #f5f6fa;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background: white;
+      padding: 25px 40px;
+      border-radius: 16px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      color: #2b4b6f;
+      margin-bottom: 25px;
+    }
+
+    .job {
+      border: 2px solid #2b4b6f20;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      background-color: #fafbff;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 5px;
+      color: #2b4b6f;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .row > div {
+      flex: 1;
+    }
+
+    .btn {
+      padding: 10px 15px;
+      background-color: #2b4b6f;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: background 0.3s;
+    }
+
+    .btn:hover {
+      background-color: #1a324a;
+    }
+
+    .add-btn {
+      background-color: #4caf50;
+    }
+
+    .add-btn:hover {
+      background-color: #3e8e41;
+    }
+
+    .remove-btn {
+      background-color: #c0392b;
+    }
+
+    .remove-btn:hover {
+      background-color: #a93226;
+    }
+
+    .footer {
+      text-align: center;
+      color: #777;
+      margin-top: 20px;
+    }
+
+    /* الأزرار لا تظهر في PDF */
+    .no-print {
+      display: block;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="content">
+    <h2>📋Arbeitsregistrierungsformular</h2>
+
+    <div id="jobsContainer"></div>
+
+    <!-- أزرار التحكم -->
+    <div class="no-print">
+      <button class="btn add-btn" onclick="addJob()">➕ Ein neues Modell hinzufügen</button>
+      <br><br>
+      <button class="btn" onclick="generatePDF()">📄 Laden alles  PDF</button>
+    </div>
+
+    <div class="footer">
+      <p>© 2025 - Arbeitsregistrierungssystem</p>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script>
+    let jobCount = 0;
+
+    function addJob() {
+      jobCount++;
+      const container = document.getElementById('jobsContainer');
+
+      const jobDiv = document.createElement('div');
+      jobDiv.classList.add('job');
+      jobDiv.innerHTML = `
+        <h3>🧱  Arbeits Plan ${jobCount}</h3>
+        <div class="form-group">
+          <label>was muss machen (bauen) </label>
+          <input type="text" placeholder="Beispiel: Verlegung von Badezimmerfliesen ">
+        </div>
+
+        <div id="materialsContainer${jobCount}">
+          <label>Verwendete Materialien + Menge:</label>
+          <div class="row">
+            <div><input type="text" placeholder="Material (Beispiel: Fliesen)"></div>
+            <div><input type="text" placeholder="Menge (zum Beispiel: 20 Meter,Liter)"></div>
+          </div>
+        </div><br>
+        <button class="btn add-btn no-print" onclick="addMaterial(${jobCount})">➕ Material hinzufügen</button>
+
+        <br><br>
+
+        <div id="missingContainer${jobCount}">
+          <label  style="color: red;" ><h3> : WAS MUSS  NOCH MACHEN ODER WAS FEHLT </h3> </label>
+          <input type="text" placeholder=>
+        </div><br>
+        <button class="btn add-btn no-print" onclick="addMissing(${jobCount})">➕ Hinzufügen </button><br>
+
+        <div class="form-group">
+          <label>wer hat das gemacht</label>
+          <input type="text" placeholder="Beispiel : alex">
+        </div>
+
+        <div class="form-group">
+          <label>Datum:</label>
+          <input type="text" value="${new Date().toLocaleDateString('en-EG', {year: 'numeric', month: 'long', day: 'numeric'})}" readonly>
+        </div>
+
+        <button class="btn remove-btn no-print" onclick="removeJob(this)">🗑️  ALLE FORMULARE LÖSCHEN</button>
+      `;
+
+      container.appendChild(jobDiv);
+    }
+
+    function addMaterial(jobNumber) {
+      const container = document.getElementById(`materialsContainer${jobNumber}`);
+      const div = document.createElement('div');
+      div.classList.add('row');
+      div.innerHTML = `
+        <div><input type="text" placeholder="Material (Beispiel: Zement)"></div>
+        <div><input type="text" placeholder="Menge (z. B.: 3 Beutel)"></div>
+      `;
+      container.appendChild(div);
+    }
+
+    function addMissing(jobNumber) {
+      const container = document.getElementById(`missingContainer${jobNumber}`);
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.placeholder = '....';
+      input.style.marginTop = '5px';
+      container.appendChild(input);
+    }
+
+    function removeJob(button) {
+      button.parentElement.remove();
+    }
+
+    function generatePDF() {
+      
+      document.querySelectorAll('.no-print').forEach(el => el.style.display = 'none');
+
+      const element = document.getElementById("content");
+      const opt = {
+        margin: 0.5,
+        filename: `نموذج_الأشغال_${new Date().toLocaleDateString('ar-EG')}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+      };
+
+      html2pdf().from(element).set(opt).save().then(() => {
+        // إرجاع الأزرار بعد التصدير
+        document.querySelectorAll('.no-print').forEach(el => el.style.display = 'block');
+      });
+    }
+
+    // أول ما تفتح الصفحة أضف شغلة واحدة افتراضيًا
+    addJob();
+  </script>
+
+</body>
+</html>
